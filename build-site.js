@@ -3,7 +3,7 @@ const path = require("path");
 
 const SRC = path.join(__dirname, "site");
 const OUT = path.join(__dirname, "dist");
-const SITE = "https://karavaeva.pages.dev";
+const SITE = "https://niptankist.github.io/karavaeva-garden";
 
 const PART_RE = /<!--#include file="([^"]+)"-->/g;
 
@@ -125,3 +125,4 @@ const answer = buildPage({
 fs.writeFileSync(path.join(OUT, "404.html"), answer, "utf8");
 
 console.log("built " + (pages.length + 1) + " pages into " + OUT);
+

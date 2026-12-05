@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://karavaeva.pages.dev/sitemap.xml
+Sitemap: https://niptankist.github.io/karavaeva-garden/sitemap.xml
