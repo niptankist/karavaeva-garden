@@ -1,0 +1,1 @@
+[{"type":"assert","selector":"h1","property":"text","equals":"Грядки"},{"type":"assert","selector":".bed h3","property":"text","equals":"Томат"}]

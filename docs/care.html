@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Полив и зимний чек-лист — Karavaeva — Garden</title>
+<meta name="description" content="Счётчик дней с последнего полива и декабрьский чек-лист из четырёх дел. Всё хранится только в вашем браузере.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233f6b3a'/%3E%3Cpath d='M16 26V12M16 16c-4 0-6-2-6-6 4 0 6 2 6 6zm0-3c4 0 6-2 6-6-4 0-6 2-6 6z' fill='none' stroke='%23eef3e7' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Полив и зимний чек-лист — Karavaeva — Garden">
+<meta property="og:description" content="Счётчик дней с последнего полива и декабрьский чек-лист из четырёх дел. Всё хранится только в вашем браузере.">
+<meta property="og:locale" content="ru_RU">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">Karavaeva <span>— Garden</span></a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="index.html">Главная</a>
+      <a href="thread.html">Тред</a>
+      <a href="beds.html">Грядки</a>
+      <a href="plan.html">План</a>
+      <a href="care.html" aria-current="page">Уход</a>
+    </nav>
+  </div>
+</div>
+<main class="wrap" id="top">
+<div class="phead">
+  <p class="crumb"><a href="index.html">Главная</a> → Уход</p>
+  <h1>Уход</h1>
+  <p>Полив и четыре дела, которые не ждут весны. Отметки хранятся только на этом устройстве.</p>
+</div>
+<section id="water" aria-label="Раздел">
+    
+    <div class="water">
+      <div>
+        <h3>Когда я поливала последний раз</h3>
+        <p class="hint">Для декабрьских зелёных на подоконнике достаточно раз в 2–3 дня.</p>
+        <form class="wf" id="water-form" novalidate>
+          <label for="w-date">Дата полива</label>
+          <input type="date" id="w-date" name="w-date" aria-describedby="w-msg">
+          <button class="btn" type="submit">Отметить</button>
+          <button class="btn ghost" type="button" id="w-reset">Сбросить</button>
+        </form>
+        <p class="msg" id="w-msg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="counter">
+        <div class="num" id="w-num">—</div>
+        <div class="cap" id="w-cap">день ещё не отмечен</div>
+        <div class="since" id="w-since">Дата последнего полива появится здесь.</div>
+      </div>
+    </div>
+  </section>
+<section id="winter" aria-label="Зимний чек-лист">
+    <div class="sec-head">
+      <h2>Сейчас, в декабре</h2>
+      <p>Четыре дела, которые не ждут весны. Отметьте, что уже сделано.</p>
+    </div>
+    <div class="checklist" id="checklist">
+      <label class="check"><input type="checkbox" data-id="seeds"><span><b>Проверить хранилище семян</b><small>Сухо, темно, без скачков температуры; просроченное отложить отдельно.</small></span></label>
+      <label class="check"><input type="checkbox" data-id="tools"><span><b>Ревизия инвентаря</b><small>Шланги в бухту, лопаты заточены, секатор смазан.</small></span></label>
+      <label class="check"><input type="checkbox" data-id="rotation"><span><b>План севооборота</b><small>Записать, где были томаты и огурцы — весной поменять местами.</small></span></label>
+      <label class="check"><input type="checkbox" data-id="micro"><span><b>Досветка микрозелени</b><small>Зимой мало света: лампа на 10–12 часов, лоток ближе к окну.</small></span></label>
+    </div>
+    <p class="msg" id="check-msg" role="status" aria-live="polite" style="margin-top:14px"></p>
+  </section>
+
+</main>
+<footer>
+    <div class="wrap">
+      <span>Karavaeva — Garden, 2026/27</span>
+      <span>Сроки посева примерные, для средней полосы. Запросы и отметки хранятся только в вашем браузере.</span>
+    </div>
+  </footer>
+<script src="js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+[
+  {"type":"click","selector":"#plan-legend button[data-id=\"greenhouse\"]"},
+  {"type":"assert","selector":"#plan-title","property":"text","equals":"Теплица"},
+  {"type":"assert","selector":"#plan-legend button[data-id=\"greenhouse\"]","property":"aria-current","equals":"true"},
+  {"type":"click","selector":"#plan-spin"},
+  {"type":"assert","selector":"#plan-title","property":"text","equals":"Теплица"},
+  {"type":"click","selector":"#plan-reset"},
+  {"type":"assert","selector":"#plan-title","property":"text","equals":"Участок целиком"},
+  {"type":"click","selector":"#plan-legend button[data-id=\"house\"]"},
+  {"type":"assert","selector":"#plan-area","property":"text","equals":"8 × 6 м · 48 м²"},
+  {"type":"click","selector":".chip[data-filter=\"семена\"]"},
+  {"type":"assert","selector":".chip[data-filter=\"семена\"]","property":"aria-pressed","equals":"true"}
+]

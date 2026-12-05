@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Мой трид-огород — дневник грядок</title>
+<meta name="description" content="Личный тред огородника: записи дневника, шесть культур, счётчик полива и зимний чек-лист.">
+<style>
+  :root{
+    --soil:#2e2721;
+    --soil-soft:#5a4d43;
+    --leaf:#3f6b3a;
+    --leaf-bright:#6d9b52;
+    --straw:#efe3c9;
+    --paper:#fbf7ee;
+    --line:#d8cbb1;
+    --accent:#b4552a;
+    --radius:14px;
+    --shadow:0 1px 0 var(--line), 0 12px 30px -22px rgba(46,39,33,.6);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--soil);
+    font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    font-size:18px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:radial-gradient(rgba(46,39,33,.07) 1px, transparent 1px);
+    background-size:22px 22px;
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:0 24px}
+
+  h1,h2,h3{font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif; line-height:1.15; letter-spacing:-.01em}
+  h2{font-size:clamp(26px,3.4vw,36px); margin:0 0 6px}
+  p{margin:0 0 14px}
+  a{color:var(--leaf); text-underline-offset:3px}
+
+  .topbar{
+    position:sticky; top:0; z-index:5;
+    background:rgba(251,247,238,.92);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar .wrap{display:flex; align-items:center; gap:22px; height:58px}
+  .brand{font-family:"Trebuchet MS",sans-serif; font-weight:700; font-size:17px; text-decoration:none; color:var(--soil); white-space:nowrap}
+  .brand span{color:var(--leaf)}
+  .nav{display:flex; gap:18px; margin-left:auto; font-family:"Trebuchet MS",sans-serif; font-size:14px}
+  .nav a{color:var(--soil-soft); text-decoration:none; padding:4px 0; border-bottom:2px solid transparent}
+  .nav a:hover,.nav a:focus-visible{color:var(--leaf); border-bottom-color:var(--leaf-bright)}
+
+  header.hero{padding:56px 0 34px; border-bottom:1px solid var(--line)}
+  .season-tag{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:"Trebuchet MS",sans-serif; font-size:13px; letter-spacing:.04em;
+    text-transform:uppercase; color:var(--leaf);
+    background:#e6eedd; border:1px solid #c9d8bb; border-radius:999px;
+    padding:5px 13px; margin-bottom:18px;
+  }
+  .season-tag i{width:7px;height:7px;border-radius:50%;background:var(--leaf-bright);display:inline-block}
+  .hero h1{font-size:clamp(40px,7vw,76px); margin:0 0 14px; letter-spacing:-.03em}
+  .hero h1 em{font-style:normal; color:var(--leaf); position:relative; white-space:nowrap}
+  .hero h1 em::after{
+    content:""; position:absolute; left:0; right:0; bottom:.08em; height:.16em;
+    background:var(--leaf-bright); opacity:.28; border-radius:2px;
+  }
+  .lede{font-size:clamp(18px,2.2vw,21px); color:var(--soil-soft); max-width:60ch}
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:10px 26px; margin-top:26px;
+    font-family:"Trebuchet MS",sans-serif; font-size:14px; color:var(--soil-soft);
+  }
+  .hero-meta b{display:block; font-size:22px; color:var(--soil); font-weight:700}
+
+  section{padding:52px 0 10px}
+  .sec-head{max-width:62ch; margin-bottom:22px}
+  .sec-head p{color:var(--soil-soft); font-size:17px}
+
+  .filters{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px}
+  .chip{
+    font-family:"Trebuchet MS",sans-serif; font-size:14px;
+    padding:7px 15px; border-radius:999px; cursor:pointer;
+    background:transparent; color:var(--soil-soft);
+    border:1px solid var(--line); transition:background .15s,color .15s,border-color .15s;
+  }
+  .chip:hover{border-color:var(--leaf-bright); color:var(--leaf)}
+  .chip[aria-pressed="true"]{background:var(--leaf); color:#fff; border-color:var(--leaf)}
+
+  .feed{display:grid; gap:14px}
+  .post{
+    display:grid; grid-template-columns:96px 1fr; gap:20px;
+    background:#fff; border:1px solid var(--line); border-left:3px solid var(--leaf-bright);
+    border-radius:var(--radius); padding:20px 22px; box-shadow:var(--shadow);
+  }
+  .post[hidden]{display:none}
+  .post time{
+    font-family:"Trebuchet MS",sans-serif; font-size:13px; color:var(--soil-soft);
+    display:block; line-height:1.35;
+  }
+  .post time b{display:block; font-size:26px; color:var(--soil); letter-spacing:-.02em}
+  .post h3{font-size:19px; margin:0 0 6px}
+  .post p{margin:0 0 10px; font-size:17px; max-width:72ch}
+  .tags{display:flex; flex-wrap:wrap; gap:6px}
+  .tag{
+    font-family:"Trebuchet MS",sans-serif; font-size:12px; color:var(--leaf);
+    background:#eef3e7; border-radius:4px; padding:2px 8px;
+  }
+  .empty-note{
+    font-family:"Trebuchet MS",sans-serif; font-size:15px; color:var(--soil-soft);
+    padding:18px; border:1px dashed var(--line); border-radius:var(--radius); background:#fff;
+  }
+
+  .beds{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:14px}
+  .bed{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 18px 16px; box-shadow:var(--shadow); display:flex; flex-direction:column;
+  }
+  .bed .swatch{width:100%; height:5px; border-radius:3px; margin-bottom:14px}
+  .bed h3{font-size:18px; margin:0 0 4px}
+  .bed .lat{font-style:italic; color:var(--soil-soft); font-size:15px; margin:0 0 12px}
+  .rows{display:grid; gap:6px; font-size:15px; margin-bottom:12px}
+  .rows div{display:grid; grid-template-columns:78px 1fr; gap:8px}
+  .rows dt,.rows .k{font-family:"Trebuchet MS",sans-serif; font-size:12px; color:var(--soil-soft); text-transform:uppercase; letter-spacing:.03em; padding-top:2px}
+  .rows .v{color:var(--soil)}
+  .tip{border-top:1px dotted var(--line); padding-top:10px; font-size:15px; color:var(--soil-soft); margin-top:auto}
+
+  .water{
+    display:grid; grid-template-columns:1.1fr 1fr; gap:26px; align-items:center;
+    background:#eef3e7; border:1px solid #c9d8bb; border-radius:var(--radius); padding:26px;
+  }
+  .water h3{font-size:20px; margin:0 0 6px}
+  .water .hint{font-family:"Trebuchet MS",sans-serif; font-size:13px; color:var(--soil-soft)}
+  form.wf{display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; margin-top:14px}
+  form.wf label{font-family:"Trebuchet MS",sans-serif; font-size:13px; color:var(--soil-soft); display:block; width:100%}
+  input[type=date]{
+    font-family:"Trebuchet MS",sans-serif; font-size:15px; padding:9px 11px;
+    border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--soil);
+  }
+  input[type=date]:focus-visible{outline:2px solid var(--leaf-bright); outline-offset:2px}
+  .btn{
+    font-family:"Trebuchet MS",sans-serif; font-size:15px; font-weight:600;
+    background:var(--leaf); color:#fff; border:1px solid var(--leaf);
+    padding:10px 18px; border-radius:8px; cursor:pointer;
+  }
+  .btn:hover{background:#355c31}
+  .btn.ghost{background:transparent; color:var(--soil-soft); border-color:var(--line); font-weight:400}
+  .btn.ghost:hover{color:var(--soil); border-color:var(--soil-soft); background:#fff}
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  .msg{font-family:"Trebuchet MS",sans-serif; font-size:14px; margin-top:8px; color:var(--accent)}
+  .msg.ok{color:var(--leaf)}
+  .counter{font-family:"Trebuchet MS",sans-serif; text-align:center; background:#fff; border-radius:var(--radius); border:1px solid var(--line); padding:18px}
+  .counter .num{font-size:52px; line-height:1; font-weight:700; color:var(--leaf); letter-spacing:-.03em}
+  .counter .cap{font-size:14px; color:var(--soil-soft); margin-top:4px}
+  .counter .since{font-size:13px; color:var(--soil-soft); margin-top:12px; border-top:1px dotted var(--line); padding-top:10px}
+
+  .checklist{display:grid; gap:10px; max-width:760px}
+  .check{
+    display:flex; gap:14px; align-items:flex-start;
+    background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px;
+    cursor:pointer; transition:background .15s;
+  }
+  .check:hover{background:#fdfaf3}
+  .check input{margin:4px 0 0; width:20px; height:20px; accent-color:var(--leaf); flex:none; cursor:pointer}
+  .check span{font-size:17px}
+  .check small{display:block; font-family:"Trebuchet MS",sans-serif; font-size:13px; color:var(--soil-soft)}
+  .check input:checked + span{color:var(--soil-soft)}
+  .check input:checked + span b{text-decoration:line-through; text-decoration-thickness:1px}
+
+  footer{margin-top:64px; border-top:1px solid var(--line); padding:26px 0 44px; font-family:"Trebuchet MS",sans-serif; font-size:13px; color:var(--soil-soft)}
+  footer .wrap{display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between}
+
+  .plan-layout{display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:18px; align-items:start}
+  .plan-stage{
+    position:relative; background:#eef3e7; border:1px solid #c9d8bb; border-radius:var(--radius);
+    padding:14px; overflow:hidden;
+  }
+  .plan-stage canvas{display:block; width:100%; height:auto; border-radius:10px; cursor:grab; touch-action:none; background:#dfe8d6}
+  .plan-stage canvas:active{cursor:grabbing}
+  .plan-stage canvas:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+  .plan-tools{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center}
+  .plan-tools .btn{padding:7px 13px; font-size:14px}
+  .plan-tools .legend{font-family:"Trebuchet MS",sans-serif; font-size:12px; color:var(--soil-soft); margin-left:auto}
+  .plan-side{display:grid; gap:12px}
+  .plan-card{
+    background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .plan-card h3{font-size:18px; margin:0 0 4px}
+  .plan-card .area{font-family:"Trebuchet MS",sans-serif; font-size:13px; color:var(--leaf); margin:0 0 8px}
+  .plan-card p{font-size:16px; margin:0}
+  .plan-legend{list-style:none; margin:0; padding:0; display:grid; gap:4px; font-family:"Trebuchet MS",sans-serif; font-size:14px}
+  .plan-legend button{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    background:transparent; border:1px solid transparent; border-radius:7px; padding:6px 8px;
+    cursor:pointer; color:var(--soil); font:inherit;
+  }
+  .plan-legend button:hover,.plan-legend button[aria-current="true"]{background:#f2f6ec; border-color:#c9d8bb}
+  .plan-legend button:focus-visible{outline:2px solid var(--leaf-bright); outline-offset:1px}
+  .plan-legend i{width:14px; height:14px; border-radius:3px; flex:none; border:1px solid rgba(46,39,33,.18)}
+  .plan-legend .m2{margin-left:auto; color:var(--soil-soft); font-size:12px}
+  .plan-note{font-family:"Trebuchet MS",sans-serif; font-size:13px; color:var(--soil-soft); margin-top:12px}
+
+  @media (max-width:900px){
+    .plan-layout{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    body{font-size:17px}
+    .plan-side{grid-template-columns:1fr}
+    .plan-tools .legend{margin-left:0; width:100%}
+    .nav{display:none}
+    .post{grid-template-columns:1fr; gap:8px; padding:18px}
+    .post time{display:flex; align-items:baseline; gap:8px}
+    .post time b{font-size:17px}
+    .water{grid-template-columns:1fr; padding:20px}
+    header.hero{padding:36px 0 26px}
+    section{padding:38px 0 6px}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">Мой <span>трид-огород</span></a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#feed">Тред</a>
+      <a href="#beds">Грядки</a>
+      <a href="#water">Полив</a>
+      <a href="#winter">Декабрь</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap" id="top">
+  <header class="hero">
+    <span class="season-tag"><i></i>Сезон 2026/27</span>
+    <h1>Мой <em>трид-огород</em></h1>
+    <p class="lede">Личный тред про шесть соток: что посеял, что прополол, что забыл и что теперь рассказываю сам себе. Записываю по порядку — чтобы в марте не гадать, какой грунт покупал в ноябре.</p>
+    <div class="hero-meta">
+      <div><b>8</b>записей в треде</div>
+      <div><b>6</b>культур на грядках</div>
+      <div><b>4</b>дела в декабре</div>
+    </div>
+  </header>
+
+  <section id="feed" aria-labelledby="feed-h">
+    <div class="sec-head">
+      <h2 id="feed-h">Тред</h2>
+      <p>Свежие сверху. Фильтр по теме — чтобы найти между делом нужную запись.</p>
+    </div>
+    <div class="filters" role="group" aria-label="Фильтр записей">
+      <button class="chip" type="button" data-filter="all" aria-pressed="true">Все записи</button>
+      <button class="chip" type="button" data-filter="семена" aria-pressed="false">Семена</button>
+      <button class="chip" type="button" data-filter="теплица" aria-pressed="false">Теплица</button>
+      <button class="chip" type="button" data-filter="инвентарь" aria-pressed="false">Инвентарь</button>
+      <button class="chip" type="button" data-filter="окно" aria-pressed="false">На подоконнике</button>
+    </div>
+
+    <div class="feed" id="feed-list">
+      <article class="post" data-tags="семена">
+        <time datetime="2026-12-03"><b>3 дек</b>четверг</time>
+        <div>
+          <h3>Ревизия семян: нашёл половину</h3>
+          <p>Разложил пакетики по культурам и переписал сроки годности на карточки. Просрочились огурцы прошлогодней покупки — оставил на всхожесть под плёнкой, выкидывать жалко. Томатов набралось на три сорта больше, чем нужно, значит: два ряда по четыре, остальное соседям.</p>
+          <div class="tags"><span class="tag">семена</span><span class="tag">ревизия</span></div>
+        </div>
+      </article>
+
+      <article class="post" data-tags="инвентарь">
+        <time datetime="2026-11-27"><b>27 ноя</b>пятница</time>
+        <div>
+          <h3>Шланги смотал, лопаты заточил</h3>
+          <p>Шланги смотал в бухту на балкон — от мороза вода в них рвёт стенки. Лопаты и тяпку заточил, черенки прошёл наждачкой. Секатор разобрал, смазал, замотал в тряпку до февраля. Пять минут в ноябре — и в мае не надо покупать новые.</p>
+          <div class="tags"><span class="tag">инвентарь</span><span class="tag">хранение</span></div>
+        </div>
+      </article>
+
+      <article class="post" data-tags="теплица">
+        <time datetime="2026-11-15"><b>15 ноя</b>воскресенье</time>
+        <div>
+          <h3>Последний полив в теплице и план севооборота</h3>
+          <p>Дала последний полив тёплой водой и приоткрыла двери на проветривание до морозов. Заодно нарисовала на листке, где в этом году были томаты, а где огурцы: весной поменяю их местами, чтобы не кормить одни и те же вредители. Листок — на гвоздь в сарае, там точно не потеряется.</p>
+          <div class="tags"><span class="tag">теплица</span><span class="tag">севооборот</span></div>
+        </div>
+      </article>
+
+      <article class="post" data-tags="семена">
+        <time datetime="2026-11-08"><b>8 ноя</b>суббота</time>
+        <div>
+          <h3>Проверил, что не повело грунт</h3>
+          <p>Покупной грунт стоял в сарае с лета. Раскрыл мешок — затхлости нет, но промёрз прилично. Пока рассада не нужна, а в конце февраля прогрею и промочу руками. Записал себе: в следующем году брать в третьей декаде января, чтобы не стоял лишние месяцы.</p>
+          <div class="tags"><span class="tag">семена</span><span class="tag">грунт</span></div>
+        </div>
+      </article>
+
+      <article class="post" data-tags="окно">
+        <time datetime="2026-10-30"><b>30 окт</b>пятница</time>
+        <div>
+          <h3>Первый опыт микрозелени на подоконнике</h3>
+          <p>Лоток с ватными дисками, горох и редис — десять дней и уже зелено. Смотрю за окно на голый участок и жую свою же зелень. Дальше попробую кресс-салат. Главное — не поддаваться и не засадить подоконник целиком.</p>
+          <div class="tags"><span class="tag">окно</span><span class="tag">микрозелень</span></div>
+        </div>
+      </article>
+
+      <article class="post" data-tags="теплица">
+        <time datetime="2026-10-18"><b>18 окт</b>суббота</time>
+        <div>
+          <h3>Убрал ботву, прикинул урожай</h3>
+          <p>Ботву собрал, сухую сжёг, свежую — в компостную кучу под слой земли. Томаты вышли на 40 литров плюс три ведра огурцов. Не рекорд, но хватило на закрутки и на праздничный салат. В блокноте честно: где было меньше, записать, почему — тень от забора или поздно посеял.</p>
+          <div class="tags"><span class="tag">теплица</span><span class="tag">урожай</span></div>
+        </div>
+      </article>
+
+      <article class="post" data-tags="инвентарь">
+        <time datetime="2026-09-20"><b>20 сен</b>воскресенье</time>
+        <div>
+          <h3>Починил лестницу-стремянку</h3>
+          <p>Уже второй год собирался. Одна ступенька расшаталась — подтянул болтовой узел и подклеил. Теперь обрезка яблонь весной не будет похожа на акробатику. Совету сам себе: сломанный инвентарь чинить до морозов, зимой руки не тянутся.</p>
+          <div class="tags"><span class="tag">инвентарь</span></div>
+        </div>
+      </article>
+
+      <article class="post" data-tags="семена">
+        <time datetime="2026-08-28"><b>28 авг</b>пятница</time>
+        <div>
+          <h3>Собрал свои семена огурцов</h3>
+          <p>Взял пару самых удачных плодов с первой ветки, дал им перезреть и высушил семена на бумаге. Оставляю на будущий год. Немного горчицы на грядки — как сидерат, потом перекопаю, и к весне земля покажется мягче.</p>
+          <div class="tags"><span class="tag">семена</span><span class="tag">сидерат</span></div>
+        </div>
+      </article>
+    </div>
+    <p class="empty-note" id="feed-empty" hidden>В этой теме пока нет записей. Выберите «Все записи».</p>
+  </section>
+
+  <section id="beds" aria-labelledby="beds-h">
+    <div class="sec-head">
+      <h2 id="beds-h">Грядки</h2>
+      <p>Шесть культур, которые у меня прижились. Сроки — примерно, для средней полосы; в вашем регионе сдвиг может быть на неделю-две.</p>
+    </div>
+    <div class="beds">
+      <div class="bed">
+        <div class="swatch" style="background:#a33b2b"></div>
+        <h3>Томат</h3>
+        <p class="lat">Solanum lycopersicum</p>
+        <div class="rows">
+          <div><span class="k">Посев</span><span class="v">март — рассада, в мае в грунт</span></div>
+          <div><span class="k">Полив</span><span class="v">под корень, утром, раз в 2–3 дня</span></div>
+        </div>
+        <p class="tip">Пасынкуйте раз в неделю — куст отдаёт силы плодам, а не лишним побегам.</p>
+      </div>
+      <div class="bed">
+        <div class="swatch" style="background:#5c7f3a"></div>
+        <h3>Огурец</h3>
+        <p class="lat">Cucumis sativus</p>
+        <div class="rows">
+          <div><span class="k">Посев</span><span class="v">апрель — рассада, май-июнь в грунт</span></div>
+          <div><span class="k">Полив</span><span class="v">ежедневно в жару, тёплой водой</span></div>
+        </div>
+        <p class="tip">Снимайте плоды каждые два дня: переросший огурец тормозит завязь у соседних.</p>
+      </div>
+      <div class="bed">
+        <div class="swatch" style="background:#d8a023"></div>
+        <h3>Кабачок</h3>
+        <p class="lat">Cucurbita pepo</p>
+        <div class="rows">
+          <div><span class="k">Посев</span><span class="v">май, сразу в грунт</span></div>
+          <div><span class="k">Полив</span><span class="v">раз в неделю, обильно под куст</span></div>
+        </div>
+        <p class="tip">Один куст — уже много. Два-три дадут больше, чем успеете съесть.</p>
+      </div>
+      <div class="bed">
+        <div class="swatch" style="background:#6f9c4c"></div>
+        <h3>Укроп</h3>
+        <p class="lat">Anethum graveolens</p>
+        <div class="rows">
+          <div><span class="k">Посев</span><span class="v">апрель — июль, с интервалом в 2 недели</span></div>
+          <div><span class="k">Полив</span><span class="v">по мере просыхания, раз в 2–3 дня</span></div>
+        </div>
+        <p class="tip">Сейте небольшими порциями — тогда зелень будет всё лето, а не одна волна.</p>
+      </div>
+      <div class="bed">
+        <div class="swatch" style="background:#4b8f5c"></div>
+        <h3>Зелёный лук</h3>
+        <p class="lat">Allium fistulosum</p>
+        <div class="rows">
+          <div><span class="k">Посев</span><span class="v">апрель — в грунт, зима — на подоконнике</span></div>
+          <div><span class="k">Полив</span><span class="v">умеренно, раз в 2 дня</span></div>
+        </div>
+        <p class="tip">Перо отрастает после срезки, если не выдёргивать луковицу целиком.</p>
+      </div>
+      <div class="bed">
+        <div class="swatch" style="background:#8cb369"></div>
+        <h3>Микрозелень</h3>
+        <p class="lat">горох, редис, кресс-салат</p>
+        <div class="rows">
+          <div><span class="k">Посев</span><span class="v">круглый год, лоток на подоконнике</span></div>
+          <div><span class="k">Полив</span><span class="v">опрыскивать утром и вечером</span></div>
+        </div>
+        <p class="tip">Свет на южное окно, всходы — через 3–5 дней. Через две недели нужен новый лоток.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="plan" aria-labelledby="plan-h">
+    <div class="sec-head">
+      <h2 id="plan-h">План участка</h2>
+      <p>Шесть соток — ориентировочно 30 × 20 м. Дом, теплица, грядки, сад и сарай расставлены примерно так, как стоят на самом деле. Кликните по постройке или грядке, чтобы увидеть, что там и сколько занимает.</p>
+    </div>
+    <div class="plan-layout">
+      <div class="plan-stage">
+        <canvas id="yard" width="880" height="600" tabindex="0" role="img"
+          aria-label="Изометрический план участка 30 на 20 метров. Ниже — список объектов, там же описания."></canvas>
+        <div class="plan-tools">
+          <button class="btn ghost" type="button" id="plan-spin">Повернуть участок</button>
+          <button class="btn ghost" type="button" id="plan-reset">Сбросить вид</button>
+          <span class="legend">Тяните мышью, чтобы повернуть · колесо — масштаб</span>
+        </div>
+      </div>
+      <div class="plan-side">
+        <div class="plan-card">
+          <h3 id="plan-title">Участок целиком</h3>
+          <p class="area" id="plan-area">600 м² · 30 × 20 м</p>
+          <p id="plan-desc">Выберите объект на чертеже или в списке ниже. Заасфальтированных дорожек нет — между грядками просто тропинки по траве.</p>
+        </div>
+        <ul class="plan-legend" id="plan-legend" aria-label="Объекты на участке"></ul>
+      </div>
+    </div>
+    <p class="plan-note" id="plan-note">Схема иллюстративная: размеры округлены до полуметра.</p>
+  </section>
+
+  <section id="water" aria-labelledby="water-h">
+    <div class="sec-head">
+      <h2 id="water-h">Полив</h2>
+      <p>Отметьте день последнего полива — счётчик напомнит, сколько прошло. Всё считается только на этом устройстве, никуда не уходит.</p>
+    </div>
+    <div class="water">
+      <div>
+        <h3>Когда я поливала последний раз</h3>
+        <p class="hint">Для декабрьских зелёных на подоконнике достаточно раз в 2–3 дня.</p>
+        <form class="wf" id="water-form" novalidate>
+          <label for="w-date">Дата полива</label>
+          <input type="date" id="w-date" name="w-date" aria-describedby="w-msg">
+          <button class="btn" type="submit">Отметить</button>
+          <button class="btn ghost" type="button" id="w-reset">Сбросить</button>
+        </form>
+        <p class="msg" id="w-msg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="counter">
+        <div class="num" id="w-num">—</div>
+        <div class="cap" id="w-cap">день ещё не отмечен</div>
+        <div class="since" id="w-since">Дата последнего полива появится здесь.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="winter" aria-labelledby="winter-h">
+    <div class="sec-head">
+      <h2 id="winter-h">Сейчас, в декабре</h2>
+      <p>Четыре дела, которые не ждут весны. Отметьте, что уже сделано.</p>
+    </div>
+    <div class="checklist" id="checklist">
+      <label class="check"><input type="checkbox" data-id="seeds"><span><b>Проверить хранилище семян</b><small>Сухо, темно, без скачков температуры; просроченное отложить отдельно.</small></span></label>
+      <label class="check"><input type="checkbox" data-id="tools"><span><b>Ревизия инвентаря</b><small>Шланги в бухту, лопаты заточены, секатор смазан.</small></span></label>
+      <label class="check"><input type="checkbox" data-id="rotation"><span><b>План севооборота</b><small>Записать, где были томаты и огурцы — весной поменять местами.</small></span></label>
+      <label class="check"><input type="checkbox" data-id="micro"><span><b>Досветка микрозелени</b><small>Зимой мало света: лампа на 10–12 часов, лоток ближе к окну.</small></span></label>
+    </div>
+    <p class="msg" id="check-msg" role="status" aria-live="polite" style="margin-top:14px"></p>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>Мой трид-огород — личный дневник, 2026/27</span>
+      <span>Сроки посева примерные, для средней полосы. Запросы и отметки хранятся только в вашем браузере.</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var store = (function () {
+    var ok = false;
+    try {
+      var k = "__tog_test__";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      ok = true;
+    } catch (e) { ok = false; }
+    var mem = {};
+    return {
+      get: function (key) {
+        try { if (ok) return window.localStorage.getItem(key); } catch (e) {}
+        return Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null;
+      },
+      set: function (key, value) {
+        mem[key] = value;
+        try { if (ok) window.localStorage.setItem(key, value); } catch (e) {}
+      },
+      del: function (key) {
+        delete mem[key];
+        try { if (ok) window.localStorage.removeItem(key); } catch (e) {}
+      }
+    };
+  })();
+
+  var chips = document.querySelectorAll(".chip[data-filter]");
+  var posts = document.querySelectorAll("#feed-list .post");
+  var empty = document.getElementById("feed-empty");
+
+  function applyFilter(tag) {
+    var shown = 0;
+    for (var i = 0; i < posts.length; i++) {
+      var tags = (posts[i].getAttribute("data-tags") || "").split(/\s+/);
+      var match = tag === "all" || tags.indexOf(tag) !== -1;
+      posts[i].hidden = !match;
+      if (match) shown++;
+    }
+    empty.hidden = shown !== 0;
+  }
+
+  for (var c = 0; c < chips.length; c++) {
+    chips[c].addEventListener("click", function () {
+      for (var j = 0; j < chips.length; j++) {
+        chips[j].setAttribute("aria-pressed", chips[j] === this ? "true" : "false");
+      }
+      applyFilter(this.getAttribute("data-filter"));
+    });
+  }
+
+  var form = document.getElementById("water-form");
+  var dateInput = document.getElementById("w-date");
+  var msg = document.getElementById("w-msg");
+  var num = document.getElementById("w-num");
+  var cap = document.getElementById("w-cap");
+  var since = document.getElementById("w-since");
+  var resetBtn = document.getElementById("w-reset");
+  var KEY = "tog-water-date";
+
+  function todayUTC() {
+    var d = new Date();
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function parseISO(value) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value || "");
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var t = Date.UTC(y, mo - 1, d);
+    var check = new Date(t);
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d) return null;
+    return t;
+  }
+
+  function formatDate(iso) {
+    var t = parseISO(iso);
+    if (t === null) return "";
+    var d = new Date(t);
+    return String(d.getUTCDate()).padStart(2, "0") + "." + String(d.getUTCMonth() + 1).padStart(2, "0") + "." + d.getUTCFullYear();
+  }
+
+  function plural(n, one, few, many) {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+    return many;
+  }
+
+  function setMsg(text, ok) {
+    msg.textContent = text;
+    msg.className = ok ? "msg ok" : "msg";
+  }
+
+  function render() {
+    var saved = store.get(KEY);
+    var t = parseISO(saved);
+    if (!saved) {
+      num.textContent = "—";
+      cap.textContent = "день ещё не отмечен";
+      since.textContent = "Дата последнего полива появится здесь.";
+      dateInput.value = "";
+      return;
+    }
+    if (t === null) {
+      num.textContent = "—";
+      cap.textContent = "день ещё не отмечен";
+      since.textContent = "Сохранённая дата повреждена — отметьте полив заново.";
+      return;
+    }
+    var diff = Math.round((todayUTC() - t) / 86400000);
+    if (diff < 0) {
+      num.textContent = "0";
+      cap.textContent = "день (дата в будущем)";
+      since.textContent = "Отмечено: " + formatDate(saved) + ". Проверьте дату — она позже сегодняшней.";
+      return;
+    }
+    num.textContent = String(diff);
+    cap.textContent = diff === 0 ? "день — поливали сегодня" : diff + " " + plural(diff, "день", "дня", "дней") + " назад";
+    since.textContent = "Отмечено: " + formatDate(saved);
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var value = dateInput.value;
+    if (!value) {
+      setMsg("Выберите дату полива — без неё не получится.", false);
+      dateInput.setAttribute("aria-invalid", "true");
+      dateInput.focus();
+      return;
+    }
+    var t = parseISO(value);
+    if (t === null) {
+      setMsg("Дата выглядит неправильно. Например, 05.12.2026.", false);
+      dateInput.setAttribute("aria-invalid", "true");
+      dateInput.focus();
+      return;
+    }
+    if (t > todayUTC()) {
+      setMsg("Это будущая дата. Отметьте день, когда полив уже был.", false);
+      dateInput.setAttribute("aria-invalid", "true");
+      dateInput.focus();
+      return;
+    }
+    dateInput.removeAttribute("aria-invalid");
+    store.set(KEY, value);
+    render();
+    setMsg("Отмечено: " + formatDate(value) + ".", true);
+  });
+
+  dateInput.addEventListener("input", function () {
+    dateInput.removeAttribute("aria-invalid");
+    setMsg("", true);
+  });
+
+  resetBtn.addEventListener("click", function () {
+    store.del(KEY);
+    render();
+    setMsg("Отметка сброшена.", true);
+  });
+
+  render();
+
+  var boxes = document.querySelectorAll("#checklist input[type=checkbox]");
+  var checkMsg = document.getElementById("check-msg");
+  var CK = "tog-winter-checks";
+
+  function loadChecks() {
+    var raw = store.get(CK);
+    if (!raw) return {};
+    try { var obj = JSON.parse(raw); return obj && typeof obj === "object" ? obj : {}; } catch (e) { return {}; }
+  }
+
+  function updateCheckMsg() {
+    var done = 0;
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) done++;
+    if (done === 0) checkMsg.textContent = "";
+    else if (done === boxes.length) checkMsg.textContent = "Все четыре дела закрыты. Зимний тред — до весны.";
+    else checkMsg.textContent = "Выполнено " + done + " из " + boxes.length + ".";
+  }
+
+  var checkedState = loadChecks();
+  for (var b = 0; b < boxes.length; b++) {
+    boxes[b].checked = !!checkedState[boxes[b].getAttribute("data-id")];
+    boxes[b].addEventListener("change", function () {
+      var state = {};
+      for (var i = 0; i < boxes.length; i++) state[boxes[i].getAttribute("data-id")] = boxes[i].checked;
+      store.set(CK, JSON.stringify(state));
+      updateCheckMsg();
+    });
+  }
+  updateCheckMsg();
+
+  var yard = document.getElementById("yard");
+  if (yard && yard.getContext) setupPlan();
+
+  function setupPlan() {
+    var ctx = yard.getContext("2d");
+    var stage = yard.parentNode;
+    var span = Math.min(30, 20);
+    var MAXW = 30, MAXH = 20;
+
+    var palette = {
+      lawn: "#c9d6ab", lawnDark: "#b7c798", verge: "#a9bd8a",
+      path: "#d9cba8", house: "#d9d2c4", roof: "#8a4b32",
+      shed: "#b8926a", shedRoof: "#7d5b3c", glass: "#cfe3dd",
+      glassFrame: "#9fb5a8", soil: "#7b5a40", soilDark: "#63472f",
+      fence: "#b08a5c", tree: "#4f7a3d", tree2: "#3f6b3a",
+      trunk: "#7a5a3e", water: "#a9cfd8", compost: "#6b4f35"
+    };
+
+    var items = [
+      { id: "house", name: "Дом", area: "8 × 6 м · 48 м²", color: palette.roof, x: 2, z: 1.5, w: 8, d: 6, h: 3.2,
+        desc: "Каменный дом у северной границы. Окна смотрят на юг — на грядки, поэтому в доме тепло, а грядки весь день на солнце." },
+      { id: "greenhouse", name: "Теплица", area: "4 × 8 м · 32 м²", color: palette.glassFrame, x: 1.5, z: 10, w: 4, d: 8, h: 2.6,
+        desc: "Теплица с поликарбонатом: в ней живут томаты и огурцы, а осенью — последний полив и проветривание. Гордость огорода." },
+      { id: "beds", name: "Грядки", area: "6 грядок · 6 × 0,8 м", color: palette.soil, x: 9, z: 10.2, w: 6, d: 6.9, h: 0.3,
+        desc: "Шесть грядок подряд с тропинками по 40 см. Укроп, лук, кабачок — по одной на культуру, плюс свободная под сидерат." },
+      { id: "bed2", name: "Грядка у стены", area: "6 × 0,6 м · 3,6 м²", color: palette.soilDark, x: 2.8, z: 8.5, w: 6, d: 0.7, h: 0.3,
+        desc: "Пристеночная грядка с южной стороны дома — для ранней зелени, которая просыпается на две недели раньше остальных." },
+      { id: "shed", name: "Сарай", area: "4 × 3 м · 12 м²", color: palette.shed, x: 21, z: 2, w: 4, d: 3, h: 2.4,
+        desc: "Сарай с инвентарём, наждачкой и лестницей-стремянкой. Здесь же сухой грунт и семена в коробках, пронумерованных по культуре." },
+      { id: "compost", name: "Компост", area: "2 × 2 м · 4 м²", color: palette.compost, x: 26, z: 2, w: 2, d: 2, h: 1.1,
+        desc: "Компостная куча в дальнем углу: ботва, срезанная трава и немного земли между слоями. К весне — свой чернозём." },
+      { id: "orchard", name: "Сад", area: "3 яблони, 2 вишни", color: palette.tree, x: 21, z: 12, w: 7.5, d: 6.5, h: 0.6,
+        desc: "Яблони и вишни на юго-западном углу. Обрезаю весной, а осенью здесь же складываю упавшие яблоки — забирает садовый ёж." },
+      { id: "ev", name: "Летний уголок", area: "3 × 3 м · 9 м²", color: palette.water, x: 1.5, z: 19, w: 3, d: 2.5, h: 0.25,
+        desc: "Стол под навесом у входа: чай после прополки и место, где сохнут перевёрнутые вёдра и лейки." }
+    ];
+
+    var selected = null;
+    var yaw = -0.62, pitchDeg = 40, zoom = 1;
+    var drag = null;
+
+    var titleEl = document.getElementById("plan-title");
+    var areaEl = document.getElementById("plan-area");
+    var descEl = document.getElementById("plan-desc");
+    var legendEl = document.getElementById("plan-legend");
+
+    function iso(x, z, y) {
+      var cy = Math.cos(yaw), sy = Math.sin(yaw);
+      var px = (x - 15) * cy - (z - 10) * sy;
+      var pz = (x - 15) * sy + (z - 10) * cy;
+      return { x: px, y: -(y || 0) * Math.sin(pitchDeg * Math.PI / 180) - pz * Math.cos(pitchDeg * Math.PI / 180), z: pz };
+    }
+
+    function fit() {
+      var cw = stage.clientWidth - 28;
+      if (cw <= 0) cw = 820;
+      var ch = Math.round(cw * 0.68);
+      ch = Math.min(Math.max(ch, 320), 640);
+      var dpr = window.devicePixelRatio || 1;
+      yard.style.height = ch + "px";
+      yard.width = Math.round(cw * dpr);
+      yard.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    }
+
+    function draw() {
+      var cw = yard.clientWidth, chh = yard.clientHeight;
+      ctx.clearRect(0, 0, cw, chh);
+      var s = Math.min(cw / 44, chh / 34) * zoom;
+      ctx.save();
+      ctx.translate(cw / 2, chh * 0.52);
+      ctx.scale(s, s);
+
+      function ground() {
+        ctx.beginPath();
+        var p = iso(0, 0, 0); ctx.moveTo(p.x, p.y);
+        p = iso(MAXW, 0, 0); ctx.lineTo(p.x, p.y);
+        p = iso(MAXW, MAXH, 0); ctx.lineTo(p.x, p.y);
+        p = iso(0, MAXH, 0); ctx.lineTo(p.x, p.y);
+        ctx.closePath();
+      }
+
+      ground(); ctx.fillStyle = palette.verge; ctx.fill();
+      ctx.strokeStyle = palette.fence; ctx.lineWidth = 0.35; ctx.stroke();
+
+      ctx.save(); ground(); ctx.clip();
+      var g = ctx.createLinearGradient(0, -18, 0, 18);
+      g.addColorStop(0, palette.lawn);
+      g.addColorStop(1, palette.lawnDark);
+      ctx.fillStyle = g;
+      ctx.fillRect(-40, -40, 80, 80);
+      ctx.restore();
+
+      var paths = [
+        [[0, 9.2], [30, 9.2]],
+        [[18, 9.2], [18, 20]],
+        [[0, 18.6], [12, 18.6]]
+      ];
+      for (var i = 0; i < paths.length; i++) {
+        ctx.beginPath();
+        for (var j = 0; j < paths[i].length; j++) {
+          var pt = iso(paths[i][j][0], paths[i][j][1], 0.02);
+          if (j === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.strokeStyle = palette.path; ctx.lineWidth = 1.2; ctx.lineCap = "round"; ctx.stroke();
+      }
+
+      var trees = [[23, 13.5], [25.5, 15.5], [21, 16], [26.5, 12.5], [23.5, 17.2]];
+      for (var t = 0; t < trees.length; t++) drawTree(trees[t][0], trees[t][1], 1.5 + (t % 3) * 0.25);
+
+      var drawn = items.slice();
+      drawn.sort(function (a, b) {
+        var pa = iso(a.x + a.w, a.z + a.d, 0);
+        var pb = iso(b.x + b.w, b.z + b.d, 0);
+        return pa.z - pb.z;
+      });
+
+      for (var sh = 0; sh < drawn.length; sh++) {
+        var so = drawn[sh];
+        var sc = [iso(so.x + 0.5, so.z + 0.6, 0), iso(so.x + so.w + 0.5, so.z + 0.6, 0), iso(so.x + so.w + 0.5, so.z + so.d + 0.6, 0), iso(so.x + 0.5, so.z + so.d + 0.6, 0)];
+        ctx.beginPath(); ctx.moveTo(sc[0].x, sc[0].y);
+        for (var sq = 1; sq < 4; sq++) ctx.lineTo(sc[sq].x, sc[sq].y);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(46,57,33,.13)"; ctx.fill();
+      }
+
+      for (var k = 0; k < drawn.length; k++) drawItem(drawn[k]);
+
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(46,39,33,.5)";
+      ctx.font = "600 12px 'Trebuchet MS', sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+      ctx.fillText("30 м", cw / 2, chh - 4);
+      ctx.save();
+      ctx.translate(9, chh / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText("20 м", 0, 0);
+      ctx.restore();
+      ctx.textAlign = "start"; ctx.textBaseline = "alphabetic";
+    }
+
+    function box(x, z, w, d, h, top, side1, side2, stroke) {
+      var c = [iso(x, z, h), iso(x + w, z, h), iso(x + w, z + d, h), iso(x, z + d, h)];
+      var b = [iso(x, z, 0), iso(x + w, z, 0), iso(x + w, z + d, 0), iso(x, z + d, 0)];
+      var faces = [
+        { p: [b[0], b[1], c[1], c[0]], fill: side2 },
+        { p: [b[1], b[2], c[2], c[1]], fill: side1 }
+      ];
+      for (var f = 0; f < faces.length; f++) {
+        ctx.beginPath();
+        var pts = faces[f].p;
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = faces[f].fill; ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.12; ctx.stroke(); }
+      }
+      ctx.beginPath();
+      ctx.moveTo(c[0].x, c[0].y);
+      for (var m = 1; m < 4; m++) ctx.lineTo(c[m].x, c[m].y);
+      ctx.closePath();
+      ctx.fillStyle = top; ctx.fill();
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.12; ctx.stroke(); }
+      return [c, b];
+    }
+
+    function drawItem(it) {
+      var on = selected === it.id;
+      var stroke = on ? "#b4552a" : "rgba(46,39,33,.28)";
+      var top = it.color, s1, s2;
+      if (it.id === "greenhouse") { top = "#dcebe6"; s1 = "#b9d3cc"; s2 = "#a7c4bc"; }
+      else if (it.id === "house") { top = palette.roof; s1 = "#6f3d2a"; s2 = "#5a3122"; }
+      else if (it.id === "shed") { top = palette.shedRoof; s1 = "#a8845e"; s2 = "#8d6b4a"; }
+      else if (it.id === "orchard") { top = "#b9cb9c"; s1 = "#a3b98a"; s2 = "#8fa97c"; }
+      else if (it.id === "compost") { top = "#8a6b48"; s1 = "#6b4f35"; s2 = "#57402b"; }
+      else if (it.id === "ev") { top = "#d0e2e6"; s1 = "#9dc3cc"; s2 = "#84aab4"; }
+      else if (it.id === "beds" || it.id === "bed2") { top = "#8d6a4b"; s1 = "#6f5038"; s2 = "#5a4029"; }
+      else { top = "#5f7f3e"; s1 = "#4d6932"; s2 = "#3f5729"; }
+
+      var geo = box(it.x, it.z, it.w, it.d, it.h, top, s1, s2, stroke);
+
+      if (it.id === "greenhouse") {
+        ctx.strokeStyle = "rgba(46,39,33,.22)"; ctx.lineWidth = 0.06;
+        var n = Math.round(it.d / 1.5);
+        for (var i = 1; i < n; i++) {
+          var a = iso(it.x, it.z + (it.d / n) * i, it.h), bb = iso(it.x + it.w, it.z + (it.d / n) * i, it.h);
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(bb.x, bb.y); ctx.stroke();
+        }
+        var ridgeA = iso(it.x + it.w / 2, it.z, it.h + 0.7), ridgeB = iso(it.x + it.w / 2, it.z + it.d, it.h + 0.7);
+        var e1 = iso(it.x, it.z, it.h), e2 = iso(it.x + it.w, it.z, it.h);
+        ctx.beginPath(); ctx.moveTo(e1.x, e1.y); ctx.lineTo(ridgeA.x, ridgeA.y); ctx.lineTo(e2.x, e2.y); ctx.closePath();
+        ctx.fillStyle = on ? "rgba(180,85,42,.16)" : "rgba(220,235,230,.75)"; ctx.fill();
+        ctx.strokeStyle = stroke; ctx.lineWidth = 0.1; ctx.stroke();
+        var f1 = iso(it.x, it.z + it.d, it.h), f2 = iso(it.x + it.w, it.z + it.d, it.h);
+        ctx.beginPath(); ctx.moveTo(f1.x, f1.y); ctx.lineTo(ridgeB.x, ridgeB.y); ctx.lineTo(f2.x, f2.y); ctx.lineTo(e2.x, e2.y); ctx.lineTo(e1.x, e1.y); ctx.closePath();
+        ctx.fillStyle = "rgba(180,85,42,.10)"; ctx.fill(); ctx.stroke();
+      }
+
+      if (it.id === "house") {
+        var ridgeLine = [[iso(it.x - 0.45, it.z + it.d / 2, it.h + 2.2), iso(it.x + it.w + 0.45, it.z + it.d / 2, it.h + 2.2)]];
+        var eaveN1 = iso(it.x - 0.45, it.z - 0.45, it.h), eaveN2 = iso(it.x + it.w + 0.45, it.z - 0.45, it.h);
+        var eaveS1 = iso(it.x - 0.45, it.z + it.d + 0.45, it.h), eaveS2 = iso(it.x + it.w + 0.45, it.z + it.d + 0.45, it.h);
+        var rA = ridgeLine[0][0], rB = ridgeLine[0][1];
+
+        ctx.beginPath(); ctx.moveTo(eaveN1.x, eaveN1.y); ctx.lineTo(rA.x, rA.y); ctx.lineTo(rB.x, rB.y); ctx.lineTo(eaveN2.x, eaveN2.y); ctx.closePath();
+        var grN = ctx.createLinearGradient(eaveN1.x, eaveN1.y, rA.x, rA.y);
+        grN.addColorStop(0, "#9a5436"); grN.addColorStop(1, "#b6673f");
+        ctx.fillStyle = grN; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 0.1; ctx.stroke();
+
+        ctx.beginPath(); ctx.moveTo(eaveS1.x, eaveS1.y); ctx.lineTo(rA.x, rA.y); ctx.lineTo(rB.x, rB.y); ctx.lineTo(eaveS2.x, eaveS2.y); ctx.closePath();
+        ctx.fillStyle = "#7b4128"; ctx.fill(); ctx.stroke();
+
+        ctx.strokeStyle = "rgba(58,28,16,.35)"; ctx.lineWidth = 0.05;
+        for (var rr = 1; rr < 7; rr++) {
+          var fx = it.x + (it.w / 7) * rr;
+          var fa = iso(fx, it.z + it.d / 2, it.h + 2.2), fb = iso(fx, it.z + it.d + 0.45, it.h);
+          ctx.beginPath(); ctx.moveTo(fa.x, fa.y); ctx.lineTo(fb.x, fb.y); ctx.stroke();
+        }
+
+        var win1 = iso(it.x + 1.2, it.z + it.d, it.h * 0.55), win2 = iso(it.x + 2.6, it.z + it.d, it.h * 0.32);
+        ctx.fillStyle = "#f2e3bd"; ctx.strokeStyle = "#5a3122"; ctx.lineWidth = 0.07;
+        ctx.beginPath(); ctx.rect(win1.x, win1.y - 0.1, 0.75, 0.7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.rect(win2.x, win2.y - 0.1, 0.75, 0.7); ctx.fill(); ctx.stroke();
+
+        var dA = iso(it.x + 4.2, it.z + it.d, 2.1), dB = iso(it.x + 5.3, it.z + it.d, 2.1),
+            dC = iso(it.x + 5.3, it.z + it.d, 0), dD = iso(it.x + 4.2, it.z + it.d, 0);
+        ctx.beginPath(); ctx.moveTo(dA.x, dA.y); ctx.lineTo(dB.x, dB.y); ctx.lineTo(dC.x, dC.y); ctx.lineTo(dD.x, dD.y); ctx.closePath();
+        ctx.fillStyle = "#5a311f"; ctx.fill();
+        ctx.fillStyle = "#f2e3bd";
+        ctx.beginPath(); ctx.arc((dA.x + dC.x) / 2, (dA.y + dC.y) / 2 + 0.25, 0.06, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if (it.id === "beds" || it.id === "bed2") {
+        var rows = it.id === "beds" ? 6 : 1;
+        var step = it.d / (rows + (rows - 1) * 0.55);
+        for (var r = 0; r < rows; r++) {
+          var z0 = it.z + r * step * 1.55;
+          var b0 = [iso(it.x, z0, it.h), iso(it.x + it.w, z0, it.h), iso(it.x + it.w, z0 + step, it.h), iso(it.x, z0 + step, it.h)];
+          ctx.beginPath(); ctx.moveTo(b0[0].x, b0[0].y);
+          for (var bi = 1; bi < 4; bi++) ctx.lineTo(b0[bi].x, b0[bi].y);
+          ctx.closePath();
+          ctx.fillStyle = r % 2 ? "#7f5d40" : "#87684a"; ctx.fill();
+          ctx.strokeStyle = "rgba(58,42,28,.45)"; ctx.lineWidth = 0.04; ctx.stroke();
+          var nPlants = 9;
+          for (var pl = 0; pl < nPlants; pl++) {
+            var pc = iso(it.x + 0.45 + pl * 0.63, z0 + step / 2, it.h + 0.12);
+            ctx.beginPath(); ctx.arc(pc.x, pc.y, 0.13, 0, Math.PI * 2);
+            ctx.fillStyle = (pl + r) % 3 === 0 ? "#9cc06d" : "#7aa74e"; ctx.fill();
+          }
+        }
+      }
+
+      if (it.id === "orchard") {
+        var tz = [[it.x + 1.6, it.z + 1.6], [it.x + 4.2, it.z + 2.2], [it.x + 6.4, it.z + 1.4], [it.x + 2.6, it.z + 5], [it.x + 5.6, it.z + 5.2]];
+        for (var q = 0; q < tz.length; q++) drawTree(tz[q][0], tz[q][1], 1.35);
+      }
+
+      if (it.id === "compost") {
+        ctx.strokeStyle = "rgba(46,39,33,.3)"; ctx.lineWidth = 0.05;
+        for (var zz = 0.7; zz < 2; zz += 0.65) {
+          var ca = iso(it.x, it.z + zz, it.h), cb = iso(it.x + it.w, it.z + zz, it.h);
+          ctx.beginPath(); ctx.moveTo(ca.x, ca.y); ctx.lineTo(cb.x, cb.y); ctx.stroke();
+        }
+        ctx.fillStyle = "#3f6b3a";
+        for (var hh = 0; hh < 4; hh++) {
+          var hp = iso(it.x + 0.4 + hh * 0.4, it.z + 0.9 + (hh % 2) * 0.5, it.h + 0.1);
+          ctx.beginPath(); ctx.arc(hp.x, hp.y, 0.12, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      if (it.id === "ev") {
+        var aw1 = iso(it.x, it.z, 2.3), aw2 = iso(it.x + it.w, it.z, 2.3),
+            aw3 = iso(it.x + it.w, it.z + it.d * 0.62, 2.3), aw4 = iso(it.x, it.z + it.d * 0.62, 2.3);
+        ctx.beginPath(); ctx.moveTo(aw1.x, aw1.y); ctx.lineTo(aw2.x, aw2.y); ctx.lineTo(aw3.x, aw3.y); ctx.lineTo(aw4.x, aw4.y); ctx.closePath();
+        ctx.fillStyle = "rgba(184,146,106,.9)"; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = 0.08; ctx.stroke();
+        var pp1 = [it.x + 0.15, it.z + 0.1], pp2 = [it.x + it.w - 0.15, it.z + 0.1];
+        for (var pi = 0; pi < 2; pi++) {
+          var pb0 = iso(pp1[pi], pp1[pi] === pp1[0][0] ? pp1[0][1] : pp2[1], 0);
+          var src = pi === 0 ? [it.x + 0.15, it.z + 0.1] : [it.x + it.w - 0.15, it.z + 0.1];
+          var p0 = iso(src[0], src[1], 0), p1 = iso(src[0], src[1], 2.3);
+          ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y);
+          ctx.strokeStyle = "#8a6b48"; ctx.lineWidth = 0.1; ctx.stroke();
+          void pb0;
+        }
+        var topC = iso(it.x + it.w / 2, it.z + it.d * 0.31, 0.75);
+        ctx.beginPath(); ctx.ellipse(topC.x, topC.y, 0.62, 0.3, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#c9b08c"; ctx.fill(); ctx.strokeStyle = "#8a6b48"; ctx.lineWidth = 0.05; ctx.stroke();
+        var lb = iso(it.x + 1.1, it.z + it.d * 0.78, 0.22), lt = iso(it.x + 1.1, it.z + it.d * 0.78, 0.55);
+        ctx.beginPath(); ctx.ellipse(lb.x, lb.y + 0.12, 0.24, 0.12, 0, 0, Math.PI * 2);
+        ctx.fillStyle = "#7ba3a8"; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(lt.x, lt.y); ctx.lineTo(lb.x, lb.y + 0.05);
+        ctx.strokeStyle = "#5e858a"; ctx.lineWidth = 0.07; ctx.stroke();
+      }
+    }
+
+    function drawTree(x, z, r) {
+      var base = iso(x, z, 0);
+      var top = iso(x, z, 1.2);
+      ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y);
+      ctx.strokeStyle = palette.trunk; ctx.lineWidth = 0.16; ctx.stroke();
+      var c = iso(x, z, 1.6 + r);
+      ctx.beginPath(); ctx.arc(c.x, c.y, r * 0.85, 0, Math.PI * 2);
+      ctx.fillStyle = palette.tree; ctx.fill();
+      ctx.beginPath(); ctx.arc(c.x - r * 0.22, c.y - r * 0.18, r * 0.52, 0, Math.PI * 2);
+      ctx.fillStyle = palette.tree2; ctx.fill();
+    }
+
+    function hitTest(ev) {
+      var rect = yard.getBoundingClientRect();
+      var cw = yard.clientWidth, chh = yard.clientHeight;
+      var s = Math.min(cw / 44, chh / 34) * zoom;
+      var mx = (ev.clientX - rect.left - cw / 2) / s;
+      var my = (ev.clientY - rect.top - chh * 0.52) / s;
+      var best = null, bestDepth = -Infinity;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var corners = [iso(it.x, it.z, it.h), iso(it.x + it.w, it.z, it.h), iso(it.x + it.w, it.z + it.d, it.h), iso(it.x, it.z + it.d, it.h)];
+        var inside = pointInPoly(mx, my, corners);
+        if (!inside) {
+          var b = [iso(it.x, it.z, 0), iso(it.x + it.w, it.z, 0), iso(it.x + it.w, it.z + it.d, 0), iso(it.x, it.z + it.d, 0)];
+          inside = pointInPoly(mx, my, b);
+        }
+        if (inside) {
+          var depth = iso(it.x + it.w, it.z + it.d, 0).z;
+          if (depth > bestDepth) { bestDepth = depth; best = it; }
+        }
+      }
+      return best;
+    }
+
+    function pointInPoly(px, py, poly) {
+      var inside = false;
+      for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        var xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+        if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) inside = !inside;
+      }
+      return inside;
+    }
+
+    function select(id) {
+      selected = id;
+      var it = null;
+      for (var i = 0; i < items.length; i++) if (items[i].id === id) it = items[i];
+      if (it) {
+        titleEl.textContent = it.name;
+        areaEl.textContent = it.area;
+        descEl.textContent = it.desc;
+        yard.setAttribute("aria-label", "Изометрический план участка 30 на 20 метров. Выбран объект: " + it.name + ", " + it.area + ".");
+      } else {
+        titleEl.textContent = "Участок целиком";
+        areaEl.textContent = "600 м² · 30 × 20 м";
+        descEl.textContent = "Выберите объект на чертеже или в списке ниже. Заасфальтированных дорожек нет — между грядками просто тропинки по траве.";
+      }
+      var btns = legendEl.querySelectorAll("button[data-id]");
+      for (var b = 0; b < btns.length; b++) {
+        btns[b].setAttribute("aria-current", btns[b].getAttribute("data-id") === selected ? "true" : "false");
+      }
+      draw();
+    }
+
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var li = document.createElement("li");
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-id", it.id);
+      btn.setAttribute("aria-current", "false");
+      btn.innerHTML = '<i style="background:' + (it.id === "greenhouse" ? "#cfe3dd" : it.id === "house" ? "#8a4b32" : it.color) + '"></i>' + it.name + '<span class="m2">' + it.area + '</span>';
+      btn.addEventListener("click", function () { select(this.getAttribute("data-id")); });
+      li.appendChild(btn);
+      legendEl.appendChild(li);
+    }
+
+    yard.addEventListener("click", function (ev) {
+      var hit = hitTest(ev);
+      select(hit ? hit.id : null);
+    });
+
+    yard.addEventListener("pointerdown", function (ev) {
+      drag = { x: ev.clientX, y: ev.clientY, yaw: yaw, pitch: pitchDeg, moved: false };
+      if (yard.setPointerCapture) { try { yard.setPointerCapture(ev.pointerId); } catch (e) {} }
+    });
+    yard.addEventListener("pointermove", function (ev) {
+      if (!drag) return;
+      var dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+      yaw = drag.yaw + dx * 0.006;
+      pitchDeg = Math.min(70, Math.max(22, drag.pitch + dy * 0.12));
+      draw();
+    });
+    function endDrag() { drag = null; }
+    yard.addEventListener("pointerup", endDrag);
+    yard.addEventListener("pointercancel", endDrag);
+    yard.addEventListener("pointerleave", endDrag);
+
+    yard.addEventListener("wheel", function (ev) {
+      ev.preventDefault();
+      zoom = Math.min(2.2, Math.max(0.63, zoom * (ev.deltaY > 0 ? 0.92 : 1.08)));
+      draw();
+    }, { passive: false });
+
+    yard.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowLeft") { yaw -= 0.08; draw(); ev.preventDefault(); }
+      else if (ev.key === "ArrowRight") { yaw += 0.08; draw(); ev.preventDefault(); }
+      else if (ev.key === "+" || ev.key === "=") { zoom = Math.min(2.2, zoom * 1.08); draw(); ev.preventDefault(); }
+      else if (ev.key === "-") { zoom = Math.max(0.63, zoom / 1.08); draw(); ev.preventDefault(); }
+    });
+
+    function spin() { yaw += Math.PI / 4; setNote("Вид повёрнут на 45°. Выбранный объект остался выбранным."); draw(); }
+    var noteEl = document.getElementById("plan-note");
+    function setNote(text) { if (noteEl) noteEl.textContent = text; }
+
+    document.getElementById("plan-spin").addEventListener("click", spin);
+    document.getElementById("plan-reset").addEventListener("click", function () {
+      yaw = -0.62; pitchDeg = 40; zoom = 1; select(null);
+      setNote("Вид сброшен. Схема иллюстративная: размеры округлены до полуметра.");
+      draw();
+    });
+
+    window.addEventListener("resize", fit);
+    select(null);
+    fit();
+  }
+})();
+</script>
+</body>
+</html>

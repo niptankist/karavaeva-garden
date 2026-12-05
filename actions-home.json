@@ -1,0 +1,5 @@
+[
+  {"type":"click","selector":".hub a[href=\"plan.html\"]"},
+  {"type":"assert","selector":".nav a[aria-current=\"page\"]","property":"text","equals":"Главная"},
+  {"type":"assert","selector":"h1","property":"text","equals":"Мой трид-огород"}
+]

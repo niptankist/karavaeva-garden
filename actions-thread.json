@@ -1,0 +1,1 @@
+[{"type":"click","selector":".chip[data-filter=\"семена\"]"},{"type":"assert","selector":".chip[data-filter=\"семена\"]","property":"aria-pressed","equals":"true"},{"type":"assert","selector":"h1","property":"text","equals":"Тред"}]

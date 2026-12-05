@@ -1,0 +1,28 @@
+<section id="plan" aria-label="Раздел">
+    
+    <div class="plan-layout">
+      <div class="plan-stage">
+        <canvas id="yard" width="880" height="600" tabindex="0" role="img"
+          aria-label="Изометрический план участка 30 на 20 метров. Ниже — список объектов, там же описания."></canvas>
+        <div class="plan-tools">
+          <button class="btn ghost plan-btn" type="button" id="plan-left" aria-label="Повернуть участок влево">&larr; Повернуть</button>
+          <button class="btn ghost plan-btn" type="button" id="plan-right" aria-label="Повернуть участок вправо">Повернуть &rarr;</button>
+          <button class="btn ghost plan-btn" type="button" id="plan-zoom-in" aria-label="Приблизить">+ Крупнее</button>
+          <button class="btn ghost plan-btn" type="button" id="plan-zoom-out" aria-label="Отдалить">&minus; Мельче</button>
+          <button class="btn ghost plan-btn" type="button" id="plan-reset">Сбросить вид</button>
+          <span class="legend">Или тяните мышью · колесо — масштаб</span>
+        </div>
+      </div>
+      <div class="plan-side">
+        <div class="plan-card">
+          <h3 id="plan-title">Участок целиком</h3>
+          <p class="area" id="plan-area">600 м² · 30 × 20 м</p>
+          <p id="plan-desc">Выберите объект на чертеже или в списке ниже. Заасфальтированных дорожек нет — между грядками просто тропинки по траве.</p>
+        </div>
+        <ul class="plan-legend" id="plan-legend" aria-label="Объекты на участке"></ul>
+      </div>
+    </div>
+    <p class="plan-note" id="plan-note">Схема иллюстративная: размеры округлены до полуметра.</p>
+  </section>
+
+

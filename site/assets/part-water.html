@@ -1,0 +1,24 @@
+<section id="water" aria-label="Раздел">
+    
+    <div class="water">
+      <div>
+        <h3>Когда я поливала последний раз</h3>
+        <p class="hint">Для декабрьских зелёных на подоконнике достаточно раз в 2–3 дня.</p>
+        <form class="wf" id="water-form" novalidate>
+          <label for="w-date">Дата полива</label>
+          <input type="date" id="w-date" name="w-date" aria-describedby="w-msg">
+          <button class="btn" type="submit">Отметить</button>
+          <button class="btn ghost" type="button" id="w-reset">Сбросить</button>
+        </form>
+        <p class="msg" id="w-msg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="counter">
+        <div class="num" id="w-num">—</div>
+        <div class="cap" id="w-cap">день ещё не отмечен</div>
+        <div class="since" id="w-since">Дата последнего полива появится здесь.</div>
+      </div>
+    </div>
+  </section>
+
+
+

@@ -1,0 +1,1 @@
+[{"type":"click","selector":".nav a[href=\"plan.html\"]"},{"type":"assert","selector":".nav a[aria-current=\"page\"]","property":"text","equals":"Главная"}]
