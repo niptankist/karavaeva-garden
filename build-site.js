@@ -60,6 +60,15 @@ const pages = [
     parts: ["plan"]
   },
   {
+    file: "edit.html",
+    title: "Мои данные — Karavaeva — Garden",
+    desc: "Добавить и изменить культуры и записи дневника, перенести данные между телефоном и компьютером.",
+    act: "EDIT",
+    h1: "Мои данные",
+    lead: "Добавляйте культуры и записи, правьте тексты и переносите всё между телефоном и компьютером. Всё хранится на этом устройстве.",
+    parts: ["edit"]
+  },
+  {
     file: "care.html",
     title: "Полив и зимний чек-лист — Karavaeva — Garden",
     desc: "Счётчик дней с последнего полива и декабрьский чек-лист из четырёх дел. Всё хранится только в вашем браузере.",
@@ -86,7 +95,7 @@ function buildPage(p) {
   for (const part of p.parts) body += read("assets/part-" + part + ".html").trimEnd() + "\n";
 
   let layout = inlinePartials(read("assets/layout.html"));
-  for (const a of ["HOME", "THREAD", "BEDS", "PLAN", "CARE"]) {
+  for (const a of ["HOME", "THREAD", "BEDS", "PLAN", "CARE", "EDIT"]) {
     layout = layout.split("{{ACT_" + a + "}}").join(a === p.act ? ' aria-current="page"' : "");
   }
   layout = layout.split("{{CONTENT}}").join(body);
@@ -107,6 +116,8 @@ for (const p of pages) {
 
 fs.copyFileSync(path.join(SRC, "css", "style.css"), path.join(OUT, "css", "style.css"));
 fs.copyFileSync(path.join(SRC, "js", "site.js"), path.join(OUT, "js", "site.js"));
+fs.copyFileSync(path.join(SRC, "js", "appdata.js"), path.join(OUT, "js", "appdata.js"));
+fs.copyFileSync(path.join(SRC, "js", "editor.js"), path.join(OUT, "js", "editor.js"));
 
 for (const f of ["_headers", "_redirects", "robots.txt", "sitemap.xml"]) {
   const src = path.join(SRC, f);
@@ -124,5 +135,21 @@ const answer = buildPage({
 });
 fs.writeFileSync(path.join(OUT, "404.html"), answer, "utf8");
 
+function inlineScripts(html) {
+  return html.replace(/<script src="([^"]+)"><\/script>/g, function (m, src) {
+    try {
+      return "<script>\n" + fs.readFileSync(path.join(OUT, src.replace(/^\.\//, "")), "utf8") + "\n</script>";
+    } catch (e) { return m; }
+  });
+}
+
+for (const f of fs.readdirSync(OUT).filter(function (n) { return n.endsWith(".html"); })) {
+  const p = path.join(OUT, f);
+  fs.writeFileSync(p, inlineScripts(fs.readFileSync(p, "utf8")), "utf8");
+}
+
 console.log("built " + (pages.length + 1) + " pages into " + OUT);
+
+
+
 

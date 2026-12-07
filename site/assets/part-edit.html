@@ -1,0 +1,123 @@
+<section id="editor" aria-label="Мои данные">
+  <div class="editor" id="editor-root">
+    <p class="ed-note" id="ed-storage">Данные хранятся в этом браузере.</p>
+
+    <div class="ed-tabs" role="tablist" aria-label="Разделы данных">
+      <button type="button" class="ed-tab" role="tab" aria-selected="true" data-tab="crops">Культуры</button>
+      <button type="button" class="ed-tab" role="tab" aria-selected="false" data-tab="posts">Записи дневника</button>
+      <button type="button" class="ed-tab" role="tab" aria-selected="false" data-tab="sync">Синхронизация</button>
+    </div>
+
+    <div class="ed-panel" data-panel="crops">
+      <h2 class="ed-h">Культуры на грядках</h2>
+      <p class="ed-lead">Добавляйте, меняйте и убирайте культуры. Изменения сразу появятся на странице «Грядки» и в счётчике на главной.</p>
+      <div id="ed-crops-list" class="ed-list"></div>
+      <form id="ed-crop-form" class="ed-form" novalidate>
+        <h3 id="ed-crop-title">Новая культура</h3>
+        <input type="hidden" id="ed-crop-id">
+        <div class="ed-row">
+          <label for="ed-crop-name">Название<span class="req">*</span></label>
+          <input type="text" id="ed-crop-name" maxlength="40" placeholder="Например, Морковь" required>
+        </div>
+        <div class="ed-row">
+          <label for="ed-crop-latin">Латинское или сортовое имя</label>
+          <input type="text" id="ed-crop-latin" maxlength="70" placeholder="Daucus carota">
+        </div>
+        <div class="ed-row">
+          <label for="ed-crop-sow">Когда сажать</label>
+          <input type="text" id="ed-crop-sow" maxlength="90" placeholder="апрель — май, сразу в грунт">
+        </div>
+        <div class="ed-row">
+          <label for="ed-crop-water">Когда поливать</label>
+          <input type="text" id="ed-crop-water" maxlength="90" placeholder="раз в 2–3 дня вечером">
+        </div>
+        <div class="ed-row">
+          <label for="ed-crop-tip">Совет</label>
+          <textarea id="ed-crop-tip" rows="2" maxlength="200" placeholder="Что важно помнить именно про эту культуру"></textarea>
+        </div>
+        <div class="ed-row ed-row-color">
+          <label for="ed-crop-color">Цвет метки</label>
+          <input type="color" id="ed-crop-color" value="#7aa651">
+        </div>
+        <p class="ed-msg" id="ed-crop-msg" role="status" aria-live="polite"></p>
+        <div class="ed-actions">
+          <button type="submit" class="btn">Сохранить культуру</button>
+          <button type="button" class="btn ghost" id="ed-crop-cancel" hidden>Отменить</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="ed-panel" data-panel="posts" hidden>
+      <h2 class="ed-h">Записи дневника</h2>
+      <p class="ed-lead">Пишите от себя — от первого лица. Свежая запись встанет сверху в треде.</p>
+      <div id="ed-posts-list" class="ed-list"></div>
+      <form id="ed-post-form" class="ed-form" novalidate>
+        <h3 id="ed-post-title">Новая запись</h3>
+        <input type="hidden" id="ed-post-id">
+        <div class="ed-row">
+          <label for="ed-post-date">Дата<span class="req">*</span></label>
+          <input type="date" id="ed-post-date" required>
+        </div>
+        <div class="ed-row">
+          <label for="ed-post-head">Заголовок<span class="req">*</span></label>
+          <input type="text" id="ed-post-head" maxlength="90" placeholder="Что сделала сегодня" required>
+        </div>
+        <div class="ed-row">
+          <label for="ed-post-text">Текст<span class="req">*</span></label>
+          <textarea id="ed-post-text" rows="4" maxlength="900" placeholder="Расскажите, что и как было"></textarea>
+        </div>
+        <div class="ed-row">
+          <label>Темы</label>
+          <div class="ed-chips" id="ed-post-tags"></div>
+        </div>
+        <p class="ed-msg" id="ed-post-msg" role="status" aria-live="polite"></p>
+        <div class="ed-actions">
+          <button type="submit" class="btn">Сохранить запись</button>
+          <button type="button" class="btn ghost" id="ed-post-cancel" hidden>Отменить</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="ed-panel" data-panel="sync" hidden>
+      <h2 class="ed-h">Перенос между телефоном и компьютером</h2>
+      <p class="ed-lead">Сайт и приложение хранят данные на своём устройстве: в браузере и на телефоне отдельно. Чтобы всё совпадало, перенесите файл данных.</p>
+
+      <div class="ed-sync-step">
+        <span class="ed-num">1</span>
+        <div>
+          <h3>Сохранить копию</h3>
+          <p>Файл со всеми культурами и записями. Его можно отправить себе в мессенджер или сохранить на телефон.</p>
+          <button type="button" class="btn" id="ed-export">Скачать файл данных</button>
+          <button type="button" class="btn ghost" id="ed-copy">Скопировать как текст</button>
+        </div>
+      </div>
+
+      <div class="ed-sync-step">
+        <span class="ed-num">2</span>
+        <div>
+          <h3>Загрузить копию</h3>
+          <p>Выберите файл, сохранённый на другом устройстве. Загруженные данные заменят текущие.</p>
+          <label class="btn ed-file">Выбрать файл<input type="file" id="ed-import" accept=".json,application/json"></label>
+        </div>
+      </div>
+
+      <div class="ed-sync-step">
+        <span class="ed-num">3</span>
+        <div>
+          <h3>Вставить текст</h3>
+          <p>Если файл неудобно передавать, вставьте содержимое в поле ниже и нажмите «Загрузить текст».</p>
+          <textarea id="ed-paste" rows="4" aria-label="Текст данных для загрузки" placeholder="Сюда вставьте текст из файла данных"></textarea>
+          <button type="button" class="btn ghost" id="ed-paste-apply">Загрузить текст</button>
+        </div>
+      </div>
+
+      <p class="ed-msg" id="ed-sync-msg" role="status" aria-live="polite"></p>
+
+      <div class="ed-danger">
+        <h3>Сброс</h3>
+        <p>Вернуть исходные шесть культур и восемь записей. Ваши добавления будут потеряны — сначала сохраните копию.</p>
+        <button type="button" class="btn ghost ed-danger-btn" id="ed-reset">Вернуть исходные данные</button>
+      </div>
+    </div>
+  </div>
+</section>
